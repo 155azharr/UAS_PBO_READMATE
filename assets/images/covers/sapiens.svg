@@ -1,0 +1,19 @@
+﻿<svg width="400" height="520" viewBox="0 0 400 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="400" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7F1D1D"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="520" rx="24" fill="url(#g)"/>
+  <circle cx="330" cy="85" r="90" fill="#FDE68A" fill-opacity="0.14"/>
+  <circle cx="70" cy="430" r="110" fill="#FFFFFF" fill-opacity="0.06"/>
+  <rect x="34" y="34" width="332" height="452" rx="18" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+  <rect x="52" y="54" width="140" height="28" rx="14" fill="#FDE68A" fill-opacity="0.22"/>
+  <text x="122" y="73" text-anchor="middle" fill="#FDE68A" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700">SEJARAH</text>
+  <text x="52" y="210" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800">Sapiens</text>
+  <text x="52" y="254" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700">Riwayat Manusia</text>
+  <rect x="52" y="278" width="76" height="5" rx="2.5" fill="#FDE68A"/>
+  <text x="52" y="440" fill="#E2E8F0" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600">Yuval Noah Harari</text>
+  <text x="52" y="462" fill="#94A3B8" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="500">READMATE DIGITAL COLLECTION</text>
+</svg>
