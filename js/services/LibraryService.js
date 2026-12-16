@@ -628,7 +628,7 @@
             return member;
         }
 
-        updateMember(id, { nama, username }) {
+        updateMember(id, { nama, username, password = '' }) {
             const idx = this.#db.users.findIndex((u) => Number(u.id) === Number(id) && u.role === 'member');
             if (idx === -1) throw new Error('Anggota tidak ditemukan.');
             const cleanUser = String(username || '').trim().toLowerCase();
@@ -637,9 +637,17 @@
             );
             if (duplicate) throw new Error('Username sudah dipakai akun lain.');
 
-            const member = User.fromRecord(this.#db.users[idx]);
-            member.nama = nama;
-            member.username = username;
+            const newPassword = String(password || '');
+            if (newPassword && newPassword.length < 8) {
+                throw new Error('Password baru minimal harus 8 karakter.');
+            }
+
+            const member = User.fromRecord({
+                ...this.#db.users[idx],
+                nama,
+                username,
+                password: newPassword || this.#db.users[idx].password
+            });
             this.#db.users[idx] = member.toJSON();
             this.#persist();
             return member;
@@ -663,14 +671,22 @@
 
             const daysMap = { '7': 7, '30': 30, '3m': 90, '1y': 365 };
             const numDays = daysMap[String(period)] || 7;
-            const cutoff = new Date();
-            cutoff.setDate(cutoff.getDate() - numDays + 1);
-            const cutoffStr = BaseEntity.formatDate(cutoff);
+            const today = new Date();
+            const todayStr = BaseEntity.formatDate(today);
+            const startDate = new Date(today);
+            startDate.setDate(startDate.getDate() - numDays + 1);
+            const startDateStr = BaseEntity.formatDate(startDate);
 
             const loanTrendMap = {};
+            for (let offset = 0; offset < numDays; offset += 1) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + offset);
+                loanTrendMap[BaseEntity.formatDate(date)] = 0;
+            }
+
             loans.forEach((l) => {
                 const datePart = l.borrowedAt.slice(0, 10);
-                if (datePart >= cutoffStr) {
+                if (datePart >= startDateStr && datePart <= todayStr && loanTrendMap[datePart] !== undefined) {
                     loanTrendMap[datePart] = (loanTrendMap[datePart] || 0) + 1;
                 }
             });

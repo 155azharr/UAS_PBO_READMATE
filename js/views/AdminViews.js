@@ -500,7 +500,8 @@
                     <div class="modal-body">
                         <input type="hidden" name="id">
                         <div class="mb-3"><label class="form-label">Nama</label><input class="form-control" name="nama" required maxlength="100"></div>
-                        <div><label class="form-label">Username</label><input class="form-control" name="username" required minlength="3" maxlength="80"></div>
+                        <div class="mb-3"><label class="form-label">Username</label><input class="form-control" name="username" required minlength="3" maxlength="80"></div>
+                        <div><label class="form-label">Password baru <span class="text-secondary fw-normal">(opsional)</span></label><input class="form-control" type="password" name="password" minlength="8" autocomplete="new-password"><small class="form-text">Kosongkan jika tidak ingin mengubah password. Minimal 8 karakter.</small></div>
                     </div>
                     <div class="modal-footer border-0"><button class="btn btn-light" type="button" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary" type="submit">Simpan</button></div>
                 </form>
@@ -533,7 +534,7 @@
                         });
                         global.bootstrap.Modal.getInstance(container.querySelector('#createMemberModal'))?.hide();
                         this.showToast('Akun anggota baru berhasil dibuat.', 'success');
-                        this.app.refresh();
+                        this.app.navigate('admin/members');
                     } catch (err) {
                         this.showToast(err.message, 'danger');
                     }
@@ -547,6 +548,7 @@
                     editForm.id.value = btn.dataset.id;
                     editForm.nama.value = btn.dataset.name;
                     editForm.username.value = btn.dataset.username;
+                    editForm.password.value = '';
                     new global.bootstrap.Modal(editModalEl).show();
                 });
             });
@@ -557,7 +559,8 @@
                     try {
                         this.service.updateMember(editForm.id.value, {
                             nama: editForm.nama.value,
-                            username: editForm.username.value
+                            username: editForm.username.value,
+                            password: editForm.password.value
                         });
                         global.bootstrap.Modal.getInstance(editModalEl)?.hide();
                         this.showToast('Data anggota diperbarui.', 'success');
