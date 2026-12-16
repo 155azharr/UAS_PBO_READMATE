@@ -17,8 +17,7 @@
 
         constructor(rootId = 'appRoot') {
             this.#rootEl = document.getElementById(rootId);
-            // Gunakan LocalStorageAdapter sekarang; ganti ke RestApiAdapter saat terhubung ke database!
-            this.#adapter = new ReadMate.Services.LocalStorageAdapter('readmate_oop_v1');
+            this.#adapter = new ReadMate.Services.RestApiAdapter('config.php');
             this.#service = new ReadMate.Services.LibraryService(this.#adapter);
         }
 
@@ -280,7 +279,7 @@
 
             bodyEl.innerHTML = `
                 <div class="mb-3">
-                    <span class="db-badge-pill mb-2"><i class="bi bi-hdd-stack"></i> Adapter Aktif: LocalStorageAdapter (Siap dihubungkan ke RestApiAdapter / SQL)</span>
+                    <span class="db-badge-pill mb-2"><i class="bi bi-database-check"></i> Adapter Aktif: RestApiAdapter &middot; MySQL XAMPP</span>
                     <p class="small text-secondary mb-0">Aplikasi ini dibangun dengan HTML, CSS, dan OOP JavaScript murni untuk memenuhi standar UAS Pemrograman Berorientasi Objek.</p>
                 </div>
                 <div class="row g-3 mb-3">
@@ -311,7 +310,7 @@
 
             bodyEl.querySelector('#resetDemoDbBtn')?.addEventListener('click', () => {
                 modal.hide();
-                this.confirmAction('Reset seluruh data di browser kembali ke data demo awal?', () => {
+                this.confirmAction('Reset seluruh data MySQL kembali ke data demo awal?', () => {
                     this.#service.resetToDefault();
                     this.showToast('Data demo berhasil direset.', 'info');
                     this.navigate('login');
@@ -370,8 +369,21 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        const app = new ReadMateApp('appRoot');
-        global.readmateApp = app;
-        app.start();
+        const root = document.getElementById('appRoot');
+        try {
+            const app = new ReadMateApp('appRoot');
+            global.readmateApp = app;
+            app.start();
+        } catch (error) {
+            console.error('READMATE gagal dimulai:', error);
+            if (!root) throw error;
+
+            const message = document.createElement('p');
+            message.textContent = error instanceof Error ? error.message : String(error);
+            const help = document.createElement('p');
+            help.textContent = 'Pastikan Apache dan MySQL XAMPP aktif serta database READMATE sudah disiapkan.';
+            root.replaceChildren();
+            root.append(message, help);
+        }
     });
 })(window);

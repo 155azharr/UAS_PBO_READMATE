@@ -6,10 +6,7 @@
  * - Inheritance: LocalStorageAdapter dan RestApiAdapter mewarisi StorageAdapter.
  * - Polymorphism: loadAll(), saveAll(), loadSession(), saveSession() di-override.
  *
- * CATATAN INTEGRASI DATABASE MASA DEPAN:
- * Saat aplikasi siap dihubungkan ke database (MySQL/PostgreSQL/Laravel/PHP/Node),
- * cukup lengkapi kelas RestApiAdapter di bawah dan ganti instansiasi di app.js
- * dari `new LocalStorageAdapter()` menjadi `new RestApiAdapter('https://api.domainanda.id')`.
+ * RestApiAdapter menyimpan snapshot data ke backend PHP/MySQL XAMPP.
  */
 (function (global) {
     'use strict';
@@ -119,67 +116,107 @@
         }
     }
 
-    /**
-     * Kerangka Adapter untuk integrasi Database / REST API di masa mendatang.
-     * Siap diisi dengan endpoint backend PHP / Laravel / Node.js / MySQL.
-     */
+    /** Adapter sinkron untuk mempertahankan kontrak LibraryService yang ada. */
     class RestApiAdapter extends StorageAdapter {
         #baseUrl;
+        #sessionKey;
+        #legacyDataKey = 'readmate_oop_v1_db';
+        #legacySessionKey = 'readmate_oop_v1_session';
 
-        constructor(baseUrl = '/api') {
+        constructor(baseUrl = 'config.php') {
             super('readmate_api');
             this.#baseUrl = baseUrl.replace(/\/$/, '');
+            this.#sessionKey = `${this.namespace}_session`;
         }
 
         get baseUrl() {
             return this.#baseUrl;
         }
 
-        /**
-         * Contoh integrasi async ke backend API di masa depan:
-         * const res = await fetch(`${this.#baseUrl}/bootstrap`);
-         * return await res.json();
-         */
-        async fetchBootstrap() {
-            const response = await fetch(`${this.#baseUrl}/bootstrap`, {
-                headers: { Accept: 'application/json' }
-            });
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status} saat mengambil data dari server.`);
+        #request(method, action, payload = null) {
+            const request = new XMLHttpRequest();
+            const separator = this.#baseUrl.includes('?') ? '&' : '?';
+            request.open(method, `${this.#baseUrl}${separator}action=${encodeURIComponent(action)}`, false);
+            request.setRequestHeader('Accept', 'application/json');
+            if (payload !== null) {
+                request.setRequestHeader('Content-Type', 'application/json');
             }
-            return response.json();
-        }
 
-        async postAction(endpoint, payload) {
-            const response = await fetch(`${this.#baseUrl}${endpoint}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status} pada ${endpoint}`);
+            try {
+                request.send(payload === null ? null : JSON.stringify(payload));
+            } catch (error) {
+                throw new Error(`Tidak dapat menghubungi API READMATE: ${error.message}`);
             }
-            return response.json();
+
+            let result;
+            try {
+                result = JSON.parse(request.responseText);
+            } catch (error) {
+                throw new Error(
+                    request.status
+                        ? `API READMATE mengembalikan respons yang tidak valid (HTTP ${request.status}).`
+                        : 'API READMATE tidak dapat dihubungi. Jalankan aplikasi melalui Apache XAMPP.'
+                );
+            }
+
+            if (request.status < 200 || request.status >= 300 || !result.success) {
+                throw new Error(result.error || `Permintaan API READMATE gagal (HTTP ${request.status}).`);
+            }
+            return result.data;
         }
 
         loadAll() {
-            throw new Error('Gunakan metode async fetchBootstrap() saat beralih ke RestApiAdapter.');
+            const database = this.#request('GET', 'bootstrap');
+            if (database) return database;
+
+            const legacyJson = global.localStorage.getItem(this.#legacyDataKey);
+            if (!legacyJson) return null;
+
+            let legacyDatabase;
+            try {
+                legacyDatabase = JSON.parse(legacyJson);
+            } catch (error) {
+                throw new Error('Data READMATE lama di browser rusak dan tidak dapat dimigrasikan.');
+            }
+            if (!legacyDatabase || !Array.isArray(legacyDatabase.users) || !Array.isArray(legacyDatabase.books)) {
+                throw new Error('Format data READMATE lama di browser tidak valid.');
+            }
+
+            if (legacyDatabase.users.length && legacyDatabase.books.length) {
+                this.saveAll(legacyDatabase);
+                const legacySession = global.localStorage.getItem(this.#legacySessionKey);
+                if (legacySession && !global.localStorage.getItem(this.#sessionKey)) {
+                    global.localStorage.setItem(this.#sessionKey, legacySession);
+                }
+                global.localStorage.removeItem(this.#legacyDataKey);
+            }
+            return legacyDatabase.users.length && legacyDatabase.books.length ? legacyDatabase : null;
         }
 
-        saveAll() {
-            throw new Error('Gunakan endpoint POST/PUT spesifik pada RestApiAdapter.');
+        saveAll(databaseObject) {
+            this.#request('POST', 'saveAll', databaseObject);
+            return true;
         }
 
         loadSession() {
-            return null;
+            const raw = global.localStorage.getItem(this.#sessionKey);
+            return raw ? JSON.parse(raw) : null;
         }
 
-        saveSession() {
-            return false;
+        saveSession(sessionData) {
+            if (!sessionData) {
+                global.localStorage.removeItem(this.#sessionKey);
+            } else {
+                global.localStorage.setItem(this.#sessionKey, JSON.stringify(sessionData));
+            }
+            return true;
         }
 
         clearAll() {
-            // Dikelola oleh server database
+            this.#request('POST', 'clear');
+            global.localStorage.removeItem(this.#sessionKey);
+            global.localStorage.removeItem(this.#legacyDataKey);
+            global.localStorage.removeItem(this.#legacySessionKey);
         }
     }
 

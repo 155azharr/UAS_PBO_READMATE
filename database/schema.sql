@@ -1,16 +1,16 @@
 -- =====================================================================
 -- READMATE — Skema Database Relasional (MySQL / MariaDB)
--- Siap diimpor saat aplikasi dihubungkan ke database backend.
+-- Skema READMATE untuk MySQL / MariaDB lokal (XAMPP).
 -- =====================================================================
 
-CREATE DATABASE IF NOT EXISTS readmate_db
+CREATE DATABASE IF NOT EXISTS readmate_app_db
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE readmate_db;
+USE readmate_app_db;
 
 -- 1. Tabel Pengguna (Admin & Anggota)
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nama VARCHAR(100) NOT NULL,
     username VARCHAR(80) NOT NULL UNIQUE,
@@ -21,7 +21,7 @@ CREATE TABLE users (
 );
 
 -- 2. Tabel Buku
-CREATE TABLE books (
+CREATE TABLE IF NOT EXISTS books (
     id INT AUTO_INCREMENT PRIMARY KEY,
     judul VARCHAR(150) NOT NULL,
     penulis VARCHAR(100) NOT NULL,
@@ -36,7 +36,7 @@ CREATE TABLE books (
 );
 
 -- 3. Tabel Peminjaman (Sirkulasi)
-CREATE TABLE loans (
+CREATE TABLE IF NOT EXISTS loans (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     book_id INT NOT NULL,
@@ -50,7 +50,7 @@ CREATE TABLE loans (
 );
 
 -- 4. Tabel Reading Mission
-CREATE TABLE missions (
+CREATE TABLE IF NOT EXISTS missions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nama_misi VARCHAR(150) NOT NULL,
     jenis_target ENUM('Penyelesaian buku', 'Jumlah buku kategori berbeda', 'Jumlah halaman') NOT NULL,
@@ -64,7 +64,7 @@ CREATE TABLE missions (
 );
 
 -- 5. Tabel Partisipasi Misi Anggota
-CREATE TABLE member_missions (
+CREATE TABLE IF NOT EXISTS member_missions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     mission_id INT NOT NULL,
@@ -78,7 +78,7 @@ CREATE TABLE member_missions (
 );
 
 -- 6. Tabel Buku Selesai Dibaca (Digital Reader)
-CREATE TABLE completed_books (
+CREATE TABLE IF NOT EXISTS completed_books (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     book_id INT NOT NULL,
@@ -89,7 +89,7 @@ CREATE TABLE completed_books (
 );
 
 -- 7. Tabel Log Aktivitas Membaca
-CREATE TABLE reading_logs (
+CREATE TABLE IF NOT EXISTS reading_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     book_id INT NOT NULL,
@@ -103,7 +103,7 @@ CREATE TABLE reading_logs (
 );
 
 -- 8. Tabel Master Achievement / Badge
-CREATE TABLE achievements (
+CREATE TABLE IF NOT EXISTS achievements (
     id INT AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(60) NOT NULL UNIQUE,
     title VARCHAR(100) NOT NULL,
@@ -114,7 +114,7 @@ CREATE TABLE achievements (
 );
 
 -- 9. Tabel Badge yang Diperoleh Anggota
-CREATE TABLE user_achievements (
+CREATE TABLE IF NOT EXISTS user_achievements (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     achievement_id INT NOT NULL,
